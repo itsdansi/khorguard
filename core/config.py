@@ -7,11 +7,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    app_name: str = "Poultry Guard API"
+    app_name: str = "Khor Guard API"
     api_host: str = "127.0.0.1"
     api_port: int = 8000
+    cors_middleware: str = "http://localhost:8000"
+    # Database
+    database_url: str = "postgresql+asyncpg://postgres:password@localhost:5432/my_database"
 
-    model_path: Path = Path("models/poultry_guard.pt")
+    # Vision model
+    model_path: Path = Path("models/khorguard.pt")
+    yolo_model_path: Path = Path("models/poultry_yolo.pt")
     model_device: str = "cpu"
     confidence_threshold: float = 0.5
     iou_threshold: float = 0.45

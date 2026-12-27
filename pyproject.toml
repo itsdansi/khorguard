@@ -9,11 +9,20 @@ dependencies = [
     "python-multipart>=0.0.12",
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "aiosqlite>=0.20",
     "torch>=2.9",
+    "ultralytics>=8.3",
     "torchvision>=0.24",
     "pillow>=11.0",
     "numpy>=2.1",
+    "asyncpg>=0.32.0",
 ]
+
+[tool.uv]
+# The app is run from `src/` with `--app-dir src` or `PYTHONPATH=src`.
+# No package install / .pth file is needed.
+package = false
 
 [project.optional-dependencies]
 dev = [
@@ -28,7 +37,17 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
-packages = ["app", "app.api", "app.api.routes", "app.ml", "app.schemas", "app.services"]
+packages = [
+    "app",
+    "app.core",
+    "app.core.db",
+    "app.core.lib",
+    "app.api",
+    "app.api.health",
+    "app.api.detection",
+    "app.ml",
+    "app.ml.poultry",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
