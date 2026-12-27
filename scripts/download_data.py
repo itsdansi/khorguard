@@ -102,15 +102,11 @@ def list_sound() -> list[Item]:
     for label, folder in SOUND_FOLDERS.items():
         start = 0
         while True:
-            page = get_json(
-                f"{MENDELEY}?folder_id={folder}&version=2&$start={start}&$count=1000"
-            )
+            page = get_json(f"{MENDELEY}?folder_id={folder}&version=2&$start={start}&$count=1000")
             for f in page:
                 details = f["content_details"]
                 path = safe_path(RAW / "sound" / label, f["filename"])
-                items[path] = Item(
-                    details["download_url"], path, f["size"], details["sha256_hash"]
-                )
+                items[path] = Item(details["download_url"], path, f["size"], details["sha256_hash"])
             if len(page) < 1000:
                 break
             start += 1000
