@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.detection.router import detection_router
 from app.health_check.router import health_router
 from core.config import get_settings
 from core.db.session import init_db
@@ -44,6 +45,8 @@ def create_app() -> FastAPI:
     add_cors(app, settings.cors_middleware)
     register_exception_handlers(app)
     app.include_router(health_router, prefix="/api/v1")
+    app.include_router(detection_router, prefix="/api/v1")
+
     # app.state.detector = Detector(settings=settings)
     # app.include_router(detection_router, prefix="/api/v1")
     return app

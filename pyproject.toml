@@ -38,6 +38,7 @@ build-backend = "setuptools.build_meta"
 [dependency-groups]
 dev = [
     "huggingface-hub>=2.8.0",
+    "ipdb>=0.13.13",
 ]
 
 [tool.setuptools]
