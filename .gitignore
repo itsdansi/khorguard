@@ -226,3 +226,4 @@ __marimo__/
 # Project datasets (fetch with scripts/download_data.py)
 /data/
 .DS_Store
+models/*.pt

@@ -1,8 +1,18 @@
+import asyncio
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Annotated
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+import cv2
+import numpy as np
+from fastapi import (
+    APIRouter,
+    File,
+    HTTPException,
+    UploadFile,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from fastapi.responses import FileResponse
 
 from ml.yolo_poultry.main import ChickenDetection
@@ -16,7 +26,7 @@ detection_router = APIRouter(
 detector = ChickenDetection()
 
 
-@detection_router.post("/")
+@detection_router.post("/image")
 async def detect(
     image: Annotated[UploadFile, File()],
 ) -> FileResponse:
@@ -52,3 +62,46 @@ async def detect(
     finally:
         if "input_path" in locals():
             input_path.unlink(missing_ok=True)
+
+
+def process_frame(frame_bytes: bytes) -> bytes:
+    """Decode, detect, annotate, and encode a video frame."""
+
+    np_arr = np.frombuffer(frame_bytes, np.uint8)
+    img = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+
+    if img is None:
+        return frame_bytes
+
+    processed_img = detector.array_(img)
+
+    success, encoded_img = cv2.imencode(
+        ".jpg",
+        processed_img,
+        [cv2.IMWRITE_JPEG_QUALITY, 85],
+    )
+
+    if not success:
+        return frame_bytes
+
+    return encoded_img.tobytes()
+
+
+@detection_router.websocket("/video")
+async def video_detect(websocket: WebSocket):
+    await websocket.accept()
+
+    try:
+        while True:
+            frame_bytes = await websocket.receive_bytes()
+
+            # Run CPU-bound inference outside the event loop
+            processed_bytes = await asyncio.to_thread(
+                process_frame,
+                frame_bytes,
+            )
+
+            await websocket.send_bytes(processed_bytes)
+
+    except WebSocketDisconnect:
+        print("Client disconnected from video stream")

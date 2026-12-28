@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 from ultralytics import YOLO
 
@@ -12,7 +13,7 @@ class ChickenDetection(VisionModel):
     def __init__(
         self,
         model_path: str | Path = "models/yolov11s.pt",
-        confidence: float = 0.5,
+        confidence: float = 0.8,
     ) -> None:
         try:
             self.model_path = Path(model_path)
@@ -24,6 +25,13 @@ class ChickenDetection(VisionModel):
 
         self.confidence = confidence
         self.model = YOLO(str(self.model_path))
+
+    def array_(self, img_array: np.ndarray):
+        results = self.model.predict(
+            source=img_array,
+            verbose=False,
+        )
+        return results[0].plot()
 
     async def image(self, image: ImageInput) -> Path:
         results = self.model.predict(
