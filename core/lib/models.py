@@ -35,4 +35,15 @@ class TimestampMixin:
 class VisionModel(ABC):
     """Abstract interface for every computer vision model in the app."""
 
-    pass
+    # @property
+    # @abstractmethod
+    # def is_ready(self) -> bool:
+    #     """True when the model is loaded and can predict."""
+
+    # @abstractmethod
+    # def load(self) -> None:
+    #     """Load the model weights."""
+
+    # @abstractmethod
+    # def predict(self, image: Any) -> Any:
+    #     """Run the model on one image."""
