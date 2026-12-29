@@ -9,6 +9,7 @@ from core.lib.models import VisionModel
 ImageInput = str | Path | Image.Image
 VideoInput = str | Path
 
+
 class ChickenDetection(VisionModel):
     def __init__(
         self,
@@ -54,7 +55,7 @@ class ChickenDetection(VisionModel):
 class ChickenSegmentation(VisionModel):
     def __init__(
         self,
-        model_path: str | Path = "models/yolo26n-seg.pt",
+        model_path: str | Path = "models/yolo26s.pt",
     ) -> None:
         try:
             self.model_path = Path(model_path)
@@ -62,10 +63,11 @@ class ChickenSegmentation(VisionModel):
             raise ValueError(f"Invalid model path: {model_path}") from e
 
         if not self.model_path.is_file():
-            raise FileNotFoundError(f"YOLO model not found: {self.model_path}")
+            raise FileNotFoundError(
+                f"YOLO model not found: {self.model_path}, Please run python3 scripts/yolo_model_downloader/chicken_segmentation.py"
+            )
 
         self.model = YOLO(str(self.model_path))
-
 
         async def video(self, video: VideoInput) -> None:
             results = self.model.predict(
