@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, File, UploadFile
@@ -20,7 +21,7 @@ class ScreeningResult(BaseModel):
 
 @lru_cache
 def get_classifier() -> DroppingsClassifier:
-    return DroppingsClassifier()
+    return DroppingsClassifier(model_path=Path("models/droppings_cnn.pt"))
 
 
 @screening_router.post("/photo")
