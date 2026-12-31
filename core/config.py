@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     confidence_threshold: float = 0.5
     iou_threshold: float = 0.45
     image_size: int = 640
+    roboflow_api_key: str = "aaaaaaaaa"
 
     # Class labels in model output order. Edit to match your trained model.
     class_names: tuple[str, ...] = (

@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.activity_recognition.router import activity_router
 from app.detection.router import detection_router
 from app.health_check.router import health_router
 from app.screening.router import screening_router
@@ -50,7 +51,7 @@ def create_app() -> FastAPI:
     app.include_router(detection_router, prefix="/api/v1")
     app.include_router(segmentation_router, prefix="/api/v1")
     app.include_router(screening_router, prefix="/api/v1")
-
+    app.include_router(activity_router, prefix="/api/v1")
     # app.state.detector = Detector(settings=settings)
     # app.include_router(detection_router, prefix="/api/v1")
     return app

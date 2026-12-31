@@ -14,7 +14,7 @@ VideoInput = str | Path
 class ChickenDetection(VisionModel):
     def __init__(
         self,
-        model_path: str | Path = "models/yolov11s.pt",
+        model_path: str | Path = "models/best_high_range.pt",
         confidence: float = 0.8,
     ) -> None:
         try:

@@ -2,8 +2,9 @@
 
 
 Run command: 
-
-uvicorn core.main:app --reload
+uv init 
+uv sync
+uv run uvicorn core.main:app --reload
 
 
 for developers: 

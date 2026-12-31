@@ -17,6 +17,7 @@ dependencies = [
     "pillow>=11.0",
     "numpy>=2.1",
     "asyncpg>=0.32.0",
+    "inference-sdk[webrtc]>=1.13.0",
 ]
 
 [tool.uv]
