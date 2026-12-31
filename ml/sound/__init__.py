@@ -1,1 +1,1 @@
-"""Bird sound classifier: data, shortcut check and training."""
+"""Bird sound classifier: data, shortcut check, training, evaluation and prediction."""

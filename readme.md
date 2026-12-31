@@ -19,9 +19,18 @@ uv sync --no-dev
 
 Upload a close-up droppings photo to `POST /api/v1/screening/photo` (try it at http://127.0.0.1:8000/docs). It returns a level (`OK`, `ALERT` or `RETAKE`), a message and the class probabilities. It needs `models/droppings_mobilenet.pt`.
 
+## Photo and sound screening
+
+Upload a droppings photo and, optionally, a recording of the birds to `POST /api/v1/screening`. The recording must be a 16-bit WAV at 16 kHz or higher, at least 3 seconds long (only the first 60 seconds are used). The level can also be `HIGH ALERT` or `WARNING`. Sound needs `models/sound_cnn.pt`:
+
+    uv run python -m ml.sound.train
+
+## Cut-offs and tests
+
 Choose the cut-offs in `ml/fusion.py` on the validation split:
 
     uv run python -m ml.droppings.evaluate
+    uv run python -m ml.sound.evaluate
 
 Run the tests:
 

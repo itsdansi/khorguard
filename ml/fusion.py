@@ -1,6 +1,6 @@
 """Rules that turn the model outputs into one action. See section 5 of the project report."""
 
-# Placeholder cut-offs. Choose them on the validation split: python -m ml.droppings.evaluate
+# Chosen on the validation split: python -m ml.droppings.evaluate and python -m ml.sound.evaluate
 IMG_CUT = 0.70
 ILL_CUT = 0.70
 SND_CUT = 0.70

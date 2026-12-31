@@ -5,6 +5,7 @@ import pytest
 import torch
 
 from ml.sound.data import CLIP_SAMPLES, N_MELS, augment, log_mel, read_clip
+from ml.sound.predict import SoundFormatError, SoundTooShortError, read_recording
 from ml.sound.train import recall_per_recorder
 
 
@@ -54,3 +55,36 @@ def test_recall_per_recorder_skips_small_groups() -> None:
     predicted = torch.tensor([1] * 15 + [0] * 10)
     result = recall_per_recorder(predicted, actual, ["a"] * 25)
     assert result == {"a": {"Sick": {"recall": 0.75, "clips": 20}}}
+
+
+def tone(hz: float, seconds: float, rate: int, channels: int = 1) -> io.BytesIO:
+    time = torch.arange(int(seconds * rate)) / rate
+    samples = (torch.sin(2 * torch.pi * hz * time) * 16_000).short()
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as f:
+        f.setnchannels(channels)
+        f.setsampwidth(2)
+        f.setframerate(rate)
+        f.writeframes(samples.repeat_interleave(channels).numpy().tobytes())
+    buffer.seek(0)
+    return buffer
+
+
+def test_phone_recording_is_resampled_to_the_same_sound() -> None:
+    expected = read_recording(tone(1000, 5, 16_000))
+    actual = read_recording(tone(1000, 5, 44_100, channels=2))
+    assert actual.shape == (1, CLIP_SAMPLES)
+    assert torch.allclose(actual, expected, atol=1e-2)
+
+
+@pytest.mark.parametrize(("seconds", "pieces"), [(3, 1), (5, 1), (7, 1), (8, 2), (10, 2), (90, 12)])
+def test_recording_is_cut_into_pieces(seconds: int, pieces: int) -> None:
+    assert read_recording(tone(1000, seconds, 16_000)).shape == (pieces, CLIP_SAMPLES)
+
+
+def test_bad_recordings_are_rejected() -> None:
+    with pytest.raises(SoundTooShortError):
+        read_recording(tone(1000, 2, 16_000))
+    for content in (io.BytesIO(b""), io.BytesIO(b"not a sound"), tone(1000, 5, 8000)):
+        with pytest.raises(SoundFormatError):
+            read_recording(content)
