@@ -2,20 +2,21 @@
 
 import re
 from abc import ABC, abstractmethod
-from datetime import datetime
 from typing import Any
+
+from datetime import datetime
 
 from sqlalchemy import DateTime, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, declared_attr, mapped_column
 
 
 class Base(DeclarativeBase):
+    """Base class for all database models."""
+
     @declared_attr.directive
     def __tablename__(cls) -> str:
         name = re.sub(r"(?<!^)(?=[A-Z])", "_", cls.__name__)
         return name.lower()
-
-    """Base class for all database models."""
 
 
 class TimestampMixin:
@@ -33,17 +34,21 @@ class TimestampMixin:
 
 
 class VisionModel(ABC):
-    """Abstract interface for every computer vision model in the app."""
+    """Abstract interface for every computer vision model in the app.
 
-    # @property
-    # @abstractmethod
-    # def is_ready(self) -> bool:
-    #     """True when the model is loaded and can predict."""
+    Concrete models live under `ml/`. Implement these three members and the
+    routers can swap one model for another without changing.
+    """
 
-    # @abstractmethod
-    # def load(self) -> None:
-    #     """Load the model weights."""
+    @property
+    @abstractmethod
+    def is_ready(self) -> bool:
+        """True when the model is loaded and can predict."""
 
-    # @abstractmethod
-    # def predict(self, image: Any) -> Any:
-    #     """Run the model on one image."""
+    @abstractmethod
+    def load(self) -> None:
+        """Load the model weights."""
+
+    @abstractmethod
+    def predict(self, image: Any) -> Any:
+        """Run the model on one image."""
