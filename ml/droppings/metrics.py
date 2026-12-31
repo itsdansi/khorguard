@@ -1,5 +1,9 @@
 """Classification scores."""
 
+import hashlib
+import json
+from pathlib import Path
+
 import torch
 
 
@@ -17,3 +21,17 @@ def scores(predicted: torch.Tensor, actual: torch.Tensor, classes: list[str]) ->
         "precision": dict(zip(classes, precision.tolist(), strict=True)),
         "confusion": confusion.tolist(),  # rows = actual, columns = predicted
     }
+
+
+def save_evaluation(path: Path, model_path: Path, split: str, result: dict, rules: dict) -> None:
+    """Save scores with the model file's hash, so a result can be matched to its model."""
+    report = {
+        "split": split,
+        "model": model_path.name,
+        "model_sha256": hashlib.sha256(model_path.read_bytes()).hexdigest(),
+        **result,
+        "by_cutoff": rules,
+    }
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"\nSaved {path}")

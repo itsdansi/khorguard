@@ -8,16 +8,19 @@ Columns:
   missed sick  share of Sick clips confidently called Healthy
   false sick   share of Healthy clips confidently called Sick
   sick right   share of confident Sick results that are correct
+
+Saves reports/sound_eval_<split>.json, including recall per recorder.
 """
 
 import argparse
 
 import torch
 
-from ml.droppings.metrics import scores
+from ml.droppings.metrics import save_evaluation, scores
 from ml.fusion import SND_CUT
-from ml.sound.data import CLASSES, load_split
-from ml.sound.predict import SoundClassifier
+from ml.sound.data import CLASSES, ROOT, load_split
+from ml.sound.predict import MODEL_PATH, SoundClassifier
+from ml.sound.train import recall_per_recorder
 
 HEALTHY, SICK, NO_CALL = range(3)  # the order of CLASSES
 
@@ -43,9 +46,11 @@ def main() -> None:
     parser.add_argument("--split", choices=["val", "test"], default="val")
     args = parser.parse_args()
 
-    audio, y, _ = load_split(args.split)
+    audio, y, recorders = load_split(args.split)
     probabilities = SoundClassifier().predict_batch(audio)
-    result = scores(probabilities.argmax(1), y, CLASSES)
+    predicted = probabilities.argmax(1)
+    result = scores(predicted, y, CLASSES)
+    result["recall_per_recorder"] = recall_per_recorder(predicted, y, recorders)
     print(f"{args.split}: {len(y)} clips, macro-F1 {result['macro_f1']:.3f}")
     for name, recall in result["recall"].items():
         print(f"  recall {name:8} {recall:.3f}")
@@ -53,12 +58,15 @@ def main() -> None:
     # Off validation, report only the cut-off already chosen.
     cuts = [0.5, 0.6, 0.7, 0.8, 0.9] if args.split == "val" else [SND_CUT]
     print("\ncut-off  re-record  missed sick  false sick  sick right")
+    rules = {}
     for cut in cuts:
-        r = rates(probabilities, y, cut)
+        r = rules[str(cut)] = rates(probabilities, y, cut)
         print(
             f"{cut:7.2f}  {r['re_record']:9.1%}  {r['missed_sick']:11.1%}  "
             f"{r['false_sick']:10.1%}  {r['sick_right']:10.1%}"
         )
+    path = ROOT / "reports" / f"sound_eval_{args.split}.json"
+    save_evaluation(path, MODEL_PATH, args.split, result, rules)
 
 
 if __name__ == "__main__":
