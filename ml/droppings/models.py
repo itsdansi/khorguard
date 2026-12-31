@@ -7,9 +7,8 @@ from torchvision.models import MobileNet_V2_Weights, mobilenet_v2
 class SmallCNN(nn.Sequential):
     """Baseline trained from scratch: five conv blocks, then one linear layer."""
 
-    def __init__(self, num_classes: int) -> None:
+    def __init__(self, num_classes: int, channels: int = 3) -> None:
         layers: list[nn.Module] = []
-        channels = 3
         for width in (32, 64, 128, 256, 256):
             layers += [
                 nn.Conv2d(channels, width, 3, padding=1, bias=False),
