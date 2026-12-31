@@ -35,3 +35,11 @@ Choose the cut-offs in `ml/fusion.py` on the validation split:
 Run the tests:
 
     uv run --extra dev python -m pytest
+
+## Demo
+
+    uv run --extra demo streamlit run streamlit_app.py
+
+Upload a droppings photo, then record or upload the birds' sound if you have it. To see how the app handles poor or unrelated input:
+
+    uv run python -m scripts.check_bad_inputs [unrelated photos ...]

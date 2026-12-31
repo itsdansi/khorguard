@@ -1,0 +1,116 @@
+{
+  "photo_quality": {
+    "original": {
+      "levels": {
+        "ALERT": 135,
+        "OK": 62,
+        "RETAKE": 3
+      },
+      "diseased_answered_ok": 0
+    },
+    "slight blur": {
+      "levels": {
+        "ALERT": 126,
+        "OK": 59,
+        "RETAKE": 15
+      },
+      "diseased_answered_ok": 3
+    },
+    "strong blur": {
+      "levels": {
+        "RETAKE": 53,
+        "ALERT": 129,
+        "OK": 18
+      },
+      "diseased_answered_ok": 3
+    },
+    "very dark": {
+      "levels": {
+        "OK": 68,
+        "ALERT": 124,
+        "RETAKE": 8
+      },
+      "diseased_answered_ok": 7
+    }
+  },
+  "unrelated": {
+    "bus.jpg": {
+      "level": "RETAKE",
+      "message": "Photo unclear: please retake it.",
+      "probabilities": {
+        "Coccidiosis": 0.061079807579517365,
+        "Salmonella": 0.14124710857868195,
+        "Newcastle": 0.253183513879776,
+        "Healthy": 0.5444895029067993
+      }
+    },
+    "zidane.jpg": {
+      "level": "RETAKE",
+      "message": "Photo unclear: please retake it.",
+      "probabilities": {
+        "Coccidiosis": 0.09939677268266678,
+        "Salmonella": 0.004804715514183044,
+        "Newcastle": 0.23216955363750458,
+        "Healthy": 0.6636289358139038
+      }
+    },
+    "plain grey": {
+      "level": "RETAKE",
+      "message": "Photo unclear: please retake it.",
+      "probabilities": {
+        "Coccidiosis": 0.22457972168922424,
+        "Salmonella": 0.030965451151132584,
+        "Newcastle": 0.04830653592944145,
+        "Healthy": 0.6961483359336853
+      }
+    },
+    "random noise": {
+      "level": "ALERT",
+      "message": "Possible disease, type unclear. Call a vet. Based on the photo only.",
+      "probabilities": {
+        "Coccidiosis": 0.21578483283519745,
+        "Salmonella": 0.30635127425193787,
+        "Newcastle": 0.2011210173368454,
+        "Healthy": 0.2767429053783417
+      }
+    }
+  },
+  "sound": {
+    "digital silence": {
+      "top": "No call",
+      "used_by_rules": false,
+      "probabilities": {
+        "Healthy": 0.12599648535251617,
+        "Sick": 0.10342804342508316,
+        "No call": 0.7705754637718201
+      }
+    },
+    "faint hiss": {
+      "top": "No call",
+      "used_by_rules": false,
+      "probabilities": {
+        "Healthy": 0.02466932311654091,
+        "Sick": 0.0017001982778310776,
+        "No call": 0.973630428314209
+      }
+    },
+    "loud hiss": {
+      "top": "No call",
+      "used_by_rules": false,
+      "probabilities": {
+        "Healthy": 0.02741776593029499,
+        "Sick": 0.0018436836544424295,
+        "No call": 0.9707385301589966
+      }
+    },
+    "440 Hz tone": {
+      "top": "No call",
+      "used_by_rules": false,
+      "probabilities": {
+        "Healthy": 0.007403290830552578,
+        "Sick": 0.0037764792796224356,
+        "No call": 0.9888202548027039
+      }
+    }
+  }
+}
