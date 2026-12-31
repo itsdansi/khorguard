@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from ultralytics import YOLO
 
-model = YOLO("yolo26s.pt")  # load a pretrained YOLO26n model
-# results = model("https://ultralytics.com/images/bus.jpg")  # run inference
+# The "-seg" weights return masks; plain "yolo26s.pt" only returns boxes.
+model_path = Path("models/yolo26s-seg.pt")
+model_path.parent.mkdir(exist_ok=True)
+model = YOLO(str(model_path))  # downloads the pretrained weights if missing

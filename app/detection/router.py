@@ -1,4 +1,5 @@
 import asyncio
+from functools import lru_cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Annotated
@@ -23,7 +24,10 @@ detection_router = APIRouter(
 )
 
 
-detector = ChickenDetection()
+@lru_cache
+def get_detector() -> ChickenDetection:
+    """Load the model on first use, so a missing file does not stop the whole API."""
+    return ChickenDetection()
 
 
 @detection_router.post("/image")
@@ -36,6 +40,11 @@ async def detect(
             status_code=415,
             detail="Only image files are supported.",
         )
+
+    try:
+        detector = await asyncio.to_thread(get_detector)
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
 
     suffix = Path(image.filename or "image.jpg").suffix or ".jpg"
 
@@ -73,7 +82,7 @@ def process_frame(frame_bytes: bytes) -> bytes:
     if img is None:
         return frame_bytes
 
-    processed_img = detector.array_(img)
+    processed_img = get_detector().array_(img)
 
     success, encoded_img = cv2.imencode(
         ".jpg",
@@ -90,6 +99,12 @@ def process_frame(frame_bytes: bytes) -> bytes:
 @detection_router.websocket("/video")
 async def video_detect(websocket: WebSocket):
     await websocket.accept()
+
+    try:
+        await asyncio.to_thread(get_detector)
+    except FileNotFoundError:
+        await websocket.close(code=1011, reason="Detection model not found.")
+        return
 
     try:
         while True:

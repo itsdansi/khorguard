@@ -1,6 +1,6 @@
 """Abstract schemas shared by all features."""
 
-from pydantic import BaseModel, ConfigDict, 
+from pydantic import BaseModel, ConfigDict
 
 
 class BaseSchema(BaseModel):
