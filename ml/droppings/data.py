@@ -17,13 +17,17 @@ MEAN = (0.485, 0.456, 0.406)  # ImageNet statistics, expected by MobileNetV2
 STD = (0.229, 0.224, 0.225)
 
 
+def to_tensor(image: Image.Image) -> torch.Tensor:
+    """Convert to a (3, 224, 224) uint8 tensor. Resizing squashes, like the dataset."""
+    image = image.convert("RGB")
+    if image.size != (IMAGE_SIZE, IMAGE_SIZE):
+        image = image.resize((IMAGE_SIZE, IMAGE_SIZE), Image.Resampling.BILINEAR)
+    return torch.from_numpy(np.array(image)).permute(2, 0, 1)
+
+
 def read_image(path: Path | BinaryIO) -> torch.Tensor:
-    """Read an image as a (3, 224, 224) uint8 tensor. Resizing squashes, like the dataset."""
     with Image.open(path) as image:
-        image = image.convert("RGB")
-        if image.size != (IMAGE_SIZE, IMAGE_SIZE):
-            image = image.resize((IMAGE_SIZE, IMAGE_SIZE), Image.Resampling.BILINEAR)
-        return torch.from_numpy(np.array(image)).permute(2, 0, 1)
+        return to_tensor(image)
 
 
 def load_split(split: str) -> tuple[torch.Tensor, torch.Tensor]:

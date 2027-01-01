@@ -25,5 +25,9 @@ class DroppingsClassifier:
         return torch.cat([self.model(normalize(b)).softmax(1) for b in images.split(64)])
 
     def predict(self, image: Path | BinaryIO) -> dict[str, float]:
-        probabilities = self.predict_batch(read_image(image).unsqueeze(0))[0]
+        return self.predict_frames(read_image(image).unsqueeze(0))
+
+    def predict_frames(self, frames: torch.Tensor) -> dict[str, float]:
+        """Average the probabilities of several photos of the same dropping."""
+        probabilities = self.predict_batch(frames).mean(0)
         return dict(zip(self.classes, probabilities.tolist(), strict=True))
