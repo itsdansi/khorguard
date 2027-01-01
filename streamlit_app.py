@@ -1,4 +1,4 @@
-"""PoultryGuard demo: a droppings photo and an optional bird sound become one action.
+"""PoultryGuard demo: a droppings photo and optional bird sound, or one video, become one action.
 
 Run:  uv run --extra demo streamlit run streamlit_app.py
 """
@@ -9,6 +9,7 @@ from PIL import Image, UnidentifiedImageError
 from ml.droppings.predict import DroppingsClassifier
 from ml.fusion import fuse
 from ml.sound.predict import SoundClassifier, SoundFormatError, SoundTooShortError
+from ml.video import VideoError, split_video
 
 BANNERS = {
     "HIGH ALERT": st.error,
@@ -32,30 +33,42 @@ st.set_page_config(page_title="PoultryGuard", page_icon="🐔")
 st.title("PoultryGuard")
 st.write("Check a flock from a close-up photo of one dropping and, if you can, the birds' sound.")
 
-photo = st.file_uploader("Droppings photo", type=["jpg", "jpeg", "png"], key="photo")
-source = st.radio("Bird sound", ["None", "Record", "Upload"], horizontal=True, key="source")
-sound = None
-if source == "Record":
-    sound = st.audio_input("Record about 5 seconds near the birds", sample_rate=16_000)
-elif source == "Upload":
-    sound = st.file_uploader("16-bit WAV, at least 3 seconds", type=["wav"], key="sound")
-if sound:
-    st.audio(sound)
+mode = st.radio("Input", ["Photo and sound", "One video"], horizontal=True, key="mode")
+photo = video = sound = None
+if mode == "One video":
+    st.write(
+        "Hold the camera still over **one dropping for 5 seconds**, then record "
+        "**near the birds for 10 seconds**."
+    )
+    video = st.file_uploader("Video", type=["mp4", "mov", "webm"], key="video")
+else:
+    photo = st.file_uploader("Droppings photo", type=["jpg", "jpeg", "png"], key="photo")
+    source = st.radio("Bird sound", ["None", "Record", "Upload"], horizontal=True, key="source")
+    if source == "Record":
+        sound = st.audio_input("Record about 5 seconds near the birds", sample_rate=16_000)
+    elif source == "Upload":
+        sound = st.file_uploader("16-bit WAV, at least 3 seconds", type=["wav"], key="sound")
+    if sound:
+        st.audio(sound)
 
-# Preview only: there is no video model yet, so this never reaches fuse().
-video = st.file_uploader("Flock video (optional)", type=["mp4", "mov", "webm"], key="video")
-if video:
-    st.video(video)
-    st.info("Video analysis is not available yet. This video does not affect the result.")
-
-if not photo:
-    st.info("Add a droppings photo to start.")
+if not photo and not video:
+    st.info("Add a droppings photo to start." if mode != "One video" else "Add a video to start.")
     st.stop()
 
 try:
-    photo_probabilities = photo_model().predict(photo)
+    if video:
+        parts = split_video(video)
+        sound = parts.sound
+        photo_probabilities = photo_model().predict_frames(parts.frames)
+        if not sound:
+            st.warning("No usable sound after the first 5 seconds, so only the close-up is used.")
+    else:
+        photo_probabilities = photo_model().predict(photo)
 except FileNotFoundError:
     st.error("Photo model not found. Run: uv run python -m ml.droppings.train mobilenet")
+    st.stop()
+except VideoError as exc:
+    st.error(str(exc))
     st.stop()
 except UnidentifiedImageError, OSError, Image.DecompressionBombError:
     st.error("This file is not a readable image.")
@@ -79,7 +92,11 @@ st.caption(
 
 left, right = st.columns(2)
 with left:
-    st.image(photo)
+    if video:
+        st.image([f.permute(1, 2, 0).numpy() for f in parts.frames], width=100)
+        st.caption("Frames used")
+    else:
+        st.image(photo)
     show_probabilities("Photo", photo_probabilities)
 with right:
     if sound_probabilities:

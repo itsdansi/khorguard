@@ -25,6 +25,10 @@ Upload a droppings photo and, optionally, a recording of the birds to `POST /api
 
     uv run python -m ml.sound.train
 
+## Video screening
+
+One video can replace both files: hold the camera over one dropping for 5 seconds, then record near the birds for about 10 seconds. Upload it to `POST /api/v1/screening/video` or choose "One video" in the demo. The sharpest frame of each of the first 5 seconds goes to the photo model and the later sound goes to the sound model. There is no separate video model, and accuracy on video has not been measured. A video of birds walking around will not work.
+
 ## Cut-offs and tests
 
 Choose the cut-offs in `ml/fusion.py` on the validation split:

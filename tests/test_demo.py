@@ -7,6 +7,7 @@ from PIL import Image
 
 from ml.droppings.predict import MODEL_PATH as PHOTO_MODEL
 from ml.sound.predict import MODEL_PATH as SOUND_MODEL
+from tests.test_video import make_video
 
 pytest.importorskip("streamlit", reason="needs the demo extra")
 from streamlit.testing.v1 import AppTest
@@ -74,3 +75,16 @@ def test_unusable_files_are_explained() -> None:
     assert not app.exception
     assert "at least 3 seconds" in app.warning[0].value
     assert headings(app) == ["Photo"]
+
+
+@needs_models
+def test_one_video() -> None:
+    app = start()
+    app.radio(key="mode").set_value("One video").run()
+    app.file_uploader(key="video").upload("v.mp4", make_video(12).getvalue(), "video/mp4").run()
+    assert not app.exception
+    assert headings(app) == ["Photo", "Sound"]
+
+    app.file_uploader(key="video").upload("v.mp4", b"not a video", "video/mp4").run()
+    assert not app.exception
+    assert "not a readable video" in app.error[0].value
