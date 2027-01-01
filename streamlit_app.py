@@ -42,6 +42,12 @@ elif source == "Upload":
 if sound:
     st.audio(sound)
 
+# Preview only: there is no video model yet, so this never reaches fuse().
+video = st.file_uploader("Flock video (optional)", type=["mp4", "mov", "webm"], key="video")
+if video:
+    st.video(video)
+    st.info("Video analysis is not available yet. This video does not affect the result.")
+
 if not photo:
     st.info("Add a droppings photo to start.")
     st.stop()
