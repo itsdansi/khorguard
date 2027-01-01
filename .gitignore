@@ -227,3 +227,6 @@ __marimo__/
 /data/
 .DS_Store
 models/*.pt
+# The demo app needs these two, so a fresh clone works without training.
+!models/droppings_mobilenet.pt
+!models/sound_cnn.pt
