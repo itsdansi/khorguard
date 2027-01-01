@@ -10,7 +10,6 @@ from dataclasses import dataclass
 from typing import BinaryIO
 
 import av
-import cv2
 import numpy as np
 import torch
 from PIL import Image
@@ -39,8 +38,10 @@ class VideoParts:
 
 def quality(frame: torch.Tensor) -> tuple[float, float]:
     """Return (sharpness, brightness). Sharpness is the variance of the Laplacian."""
-    grey = cv2.cvtColor(frame.permute(1, 2, 0).numpy(), cv2.COLOR_RGB2GRAY)
-    return cv2.Laplacian(grey, cv2.CV_64F).var(), grey.mean()
+    grey = np.array(Image.fromarray(frame.permute(1, 2, 0).numpy()).convert("L"), dtype=float)
+    edges = np.pad(grey, 1, mode="reflect")
+    neighbours = edges[:-2, 1:-1] + edges[2:, 1:-1] + edges[1:-1, :-2] + edges[1:-1, 2:]
+    return (neighbours - 4 * grey).var(), grey.mean()
 
 
 def read_frames(file: BinaryIO) -> torch.Tensor:
