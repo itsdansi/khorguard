@@ -8,13 +8,15 @@ The same value is used for img_cut and ill_cut. Columns:
   missed sick   share of diseased photos answered OK (the most serious error)
   false alarm   share of healthy photos answered ALERT
   right class   accuracy of the top class among photos that were not sent back
+
+Saves reports/droppings_eval_<split>.json.
 """
 
 import argparse
 
-from ml.droppings.data import CLASSES, load_split
-from ml.droppings.metrics import scores
-from ml.droppings.predict import DroppingsClassifier
+from ml.droppings.data import CLASSES, ROOT, load_split
+from ml.droppings.metrics import save_evaluation, scores
+from ml.droppings.predict import MODEL_PATH, DroppingsClassifier
 from ml.fusion import IMG_CUT, fuse
 
 
@@ -53,12 +55,15 @@ def main() -> None:
     cuts = [0.5, 0.6, 0.7, 0.8, 0.9] if args.split == "val" else [IMG_CUT]
     labels = [CLASSES[i] for i in y.tolist()]
     print("\ncut-off  retake  missed sick  false alarm  right class")
+    rules = {}
     for cut in cuts:
-        r = rates(probabilities.tolist(), labels, cut)
+        r = rules[str(cut)] = rates(probabilities.tolist(), labels, cut)
         print(
             f"{cut:7.2f}  {r['retake']:6.1%}  {r['missed_sick']:11.1%}  "
             f"{r['false_alarm']:11.1%}  {r['right_class']:11.1%}"
         )
+    path = ROOT / "reports" / f"droppings_eval_{args.split}.json"
+    save_evaluation(path, MODEL_PATH, args.split, result, rules)
 
 
 if __name__ == "__main__":
