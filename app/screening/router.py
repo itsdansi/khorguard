@@ -1,5 +1,6 @@
 from functools import lru_cache
 from typing import Annotated, BinaryIO
+from pathlib import Path
 
 from fastapi import APIRouter, File, UploadFile
 from PIL import Image, UnidentifiedImageError
@@ -26,7 +27,7 @@ class CombinedScreeningResult(ScreeningResult):
 
 @lru_cache
 def get_classifier() -> DroppingsClassifier:
-    return DroppingsClassifier()
+    return DroppingsClassifier(model_path=Path("models/droppings_cnn.pt"))
 
 
 @lru_cache
