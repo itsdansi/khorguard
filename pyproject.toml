@@ -19,6 +19,7 @@ dependencies = [
     "asyncpg>=0.32.0",
     "av>=17.0",
     "opencv-python>=4.10",
+    "inference-sdk[webrtc]>=0.9",
 ]
 
 [tool.uv]

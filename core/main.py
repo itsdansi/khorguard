@@ -9,6 +9,7 @@ from app.detection.router import detection_router
 from app.health_check.router import health_router
 from app.screening.router import screening_router
 from app.segmentation.router import segmentation_router
+from app.streaming.router import streaming_router
 from core.config import get_settings
 from core.db.session import init_db
 from core.lib.exceptions import AppError
@@ -50,6 +51,7 @@ def create_app() -> FastAPI:
     app.include_router(detection_router, prefix="/api/v1")
     app.include_router(segmentation_router, prefix="/api/v1")
     app.include_router(screening_router, prefix="/api/v1")
+    app.include_router(streaming_router, prefix="/api/v1")
 
     # app.state.detector = Detector(settings=settings)
     # app.include_router(detection_router, prefix="/api/v1")

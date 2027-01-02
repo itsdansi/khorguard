@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     iou_threshold: float = 0.45
     image_size: int = 640
 
+    # Roboflow streaming
+    roboflow_api_key: str = ""
+    roboflow_workspace: str = "sujan-u4cjd"
+    roboflow_workflow: str = "chicken-peck-detection"
+
     # Class labels in model output order. Edit to match your trained model.
     class_names: tuple[str, ...] = (
         "healthy_chicken",
